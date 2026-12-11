@@ -15,9 +15,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - run: mkdir -p www && cp index.html www/index.html
       - run: npm install
       - run: npx cap add android
-      - run: node scripts/patch-android.js
+      - name: Add reminder permissions
+        run: |
+          for p in POST_NOTIFICATIONS SCHEDULE_EXACT_ALARM RECEIVE_BOOT_COMPLETED VIBRATE WAKE_LOCK; do
+            sed -i "s|</manifest>|    <uses-permission android:name=\"android.permission.$p\" />\n</manifest>|" android/app/src/main/AndroidManifest.xml
+          done
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
